@@ -1,0 +1,603 @@
+{
+  "name": "seattle-bike-counts",
+  "title": "Seattle Fremont Bridge Bike Counts by Hour",
+  "description": "Bike crossings of Seattle's Fremont Bridge fell 40% in two years, from 1.2 million in 2019 to 716,000 in 2021. This is the count for every hour since October 2012, with daily, monthly and yearly totals and the average for each hour of the day.",
+  "keywords": [
+    "seattle bike counts",
+    "fremont bridge bike counter",
+    "hourly bicycle counts",
+    "seattle cycling data",
+    "bike traffic by hour",
+    "bike commuting",
+    "seattle open data"
+  ],
+  "licenses": [
+    {
+      "name": "other-pd",
+      "title": "Public Domain, as stated by the City of Seattle",
+      "path": "https://data.seattle.gov/Transportation/Fremont-Bridge-Bicycle-Counter/65db-xm6k"
+    }
+  ],
+  "sources": [
+    {
+      "title": "City of Seattle Open Data (Seattle Department of Transportation), Fremont Bridge - Combined Bicycle and Scooter Counter",
+      "path": "https://data.seattle.gov/Transportation/Fremont-Bridge-Bicycle-Counter/65db-xm6k"
+    },
+    {
+      "title": "The same counts as CSV",
+      "path": "https://data.seattle.gov/resource/65db-xm6k.csv"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 100,
+    "gate": {
+      "resources": {
+        "hourly": {
+          "key": [
+            "date",
+            "hour"
+          ],
+          "dateField": "date",
+          "minRows": 124000,
+          "maxKeyLoss": 0
+        },
+        "daily": {
+          "key": "date",
+          "dateField": "date",
+          "maxKeyLoss": 0
+        },
+        "monthly": {
+          "key": "month",
+          "dateField": "month",
+          "maxKeyLoss": 0
+        },
+        "annual": {
+          "key": "year",
+          "dateField": "year",
+          "maxKeyLoss": 0
+        },
+        "hour-of-day": {
+          "key": [
+            "year",
+            "day_type",
+            "hour"
+          ],
+          "dateField": "year",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "annual",
+      "path": "data/annual.csv",
+      "title": "Crossings per year since 2012",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year. 2012 starts on 2 October."
+          },
+          {
+            "name": "crossings",
+            "type": "integer",
+            "description": "Bikes counted crossing the bridge in the year, both sidewalks and both directions. A round trip counts twice."
+          },
+          {
+            "name": "months_covered",
+            "type": "integer",
+            "description": "Months of the year with data so far: 3 in 2012, 12 in a finished year."
+          },
+          {
+            "name": "full_days",
+            "type": "integer",
+            "description": "Days with no missing hours."
+          },
+          {
+            "name": "average_per_day",
+            "type": "integer",
+            "description": "Average crossings per day over the days with no missing hours."
+          },
+          {
+            "name": "counter",
+            "type": "string",
+            "description": "Which counter was on the bridge: original (to 27 June 2025), temporary (28 June 2025 to 15 January 2026), new (from 16 January 2026) or mixed. The date of the new counter is DataHub's reading of the data."
+          }
+        ]
+      }
+    },
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Crossings per month since October 2012",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "crossings",
+            "type": "integer",
+            "description": "Bikes counted crossing the bridge in the month, both sidewalks and both directions. Hours with no count add nothing."
+          },
+          {
+            "name": "full_days",
+            "type": "integer",
+            "description": "Days with no missing hours."
+          },
+          {
+            "name": "average_per_day",
+            "type": "integer",
+            "description": "Average crossings per day over the days with no missing hours. Better than the total for comparing months with an outage."
+          },
+          {
+            "name": "counter",
+            "type": "string",
+            "description": "Which counter was on the bridge: original (to 27 June 2025), temporary (28 June 2025 to 15 January 2026), new (from 16 January 2026) or mixed. The date of the new counter is DataHub's reading of the data."
+          }
+        ]
+      }
+    },
+    {
+      "name": "daily",
+      "path": "data/daily.csv",
+      "title": "Crossings per day since 2 October 2012",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "date"
+        ],
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Day, Seattle time."
+          },
+          {
+            "name": "crossings",
+            "type": "integer",
+            "description": "Bikes counted crossing the bridge in the day, over the hours counted. Blank when the counter was dead all day."
+          },
+          {
+            "name": "nb_count",
+            "type": "integer",
+            "description": "Count in the source field 'Fremont Bridge NB', one of the bridge's two sidewalks. Not consistent over time: use crossings for comparisons."
+          },
+          {
+            "name": "sb_count",
+            "type": "integer",
+            "description": "Count in the source field 'Fremont Bridge SB', one of the bridge's two sidewalks. Not consistent over time: use crossings for comparisons."
+          },
+          {
+            "name": "hours_counted",
+            "type": "integer",
+            "description": "Hours with a count: normally 24, and 23 on the day clocks go forward."
+          },
+          {
+            "name": "counter",
+            "type": "string",
+            "description": "Which counter was on the bridge: original (to 27 June 2025), temporary (28 June 2025 to 15 January 2026), new (from 16 January 2026) or mixed. The date of the new counter is DataHub's reading of the data."
+          }
+        ]
+      }
+    },
+    {
+      "name": "hourly",
+      "path": "data/hourly.csv",
+      "title": "Crossings per hour since 2 October 2012",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "date",
+          "hour"
+        ],
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Day, Seattle time."
+          },
+          {
+            "name": "hour",
+            "type": "integer",
+            "description": "Hour of the day the count starts, 0 to 23, Seattle time. The hour 1 when clocks go back in November appears once."
+          },
+          {
+            "name": "crossings",
+            "type": "integer",
+            "description": "Bikes counted crossing the bridge in the hour, both sidewalks together. Blank when there was no count."
+          },
+          {
+            "name": "nb_count",
+            "type": "integer",
+            "description": "Count in the source field 'Fremont Bridge NB', one of the bridge's two sidewalks. Not consistent over time: use crossings for comparisons."
+          },
+          {
+            "name": "sb_count",
+            "type": "integer",
+            "description": "Count in the source field 'Fremont Bridge SB', one of the bridge's two sidewalks. Not consistent over time: use crossings for comparisons."
+          },
+          {
+            "name": "gap",
+            "type": "string",
+            "description": "Why the hour is blank: clock_change (the hour skipped when clocks go forward), no_reading (blank in the source) or outage (the source shows zeros for 24 hours or more in a row). Empty for a counted hour."
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour-of-day",
+      "path": "data/hour-of-day.csv",
+      "title": "Average crossings for each hour of the day, by year, weekdays and weekends",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year",
+          "day_type",
+          "hour"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year."
+          },
+          {
+            "name": "day_type",
+            "type": "string",
+            "description": "weekday (Monday to Friday, public holidays included) or weekend."
+          },
+          {
+            "name": "hour",
+            "type": "integer",
+            "description": "Hour of the day the count starts, 0 to 23, Seattle time."
+          },
+          {
+            "name": "average_crossings",
+            "type": "number",
+            "description": "Average crossings in that hour over the days with a count."
+          },
+          {
+            "name": "hours_counted",
+            "type": "integer",
+            "description": "Number of days that went into the average."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "crossings-per-year",
+      "title": "Crossings fell 40% from 2019 to 2021",
+      "description": "Bikes counted on the Fremont Bridge each year. The grey bars use different counters, so they do not compare exactly with the black ones.",
+      "resources": [
+        "annual"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.crossings)",
+            "as": "n"
+          },
+          {
+            "calculate": "toNumber(datum.months_covered)",
+            "as": "m"
+          },
+          {
+            "filter": "datum.yr >= 2013"
+          },
+          {
+            "calculate": "datum.counter == 'original' ? 'Original counter' : 'Counter replaced from June 2025'",
+            "as": "c"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "datum.m < 12 ? 'to ' + monthAbbrevFormat(datum.m - 1) : 'Full year'",
+            "as": "cover"
+          },
+          {
+            "calculate": "format(datum.n / 1000000, '.2f') + 'm'",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "ordinal",
+            "axis": {
+              "title": null,
+              "format": "d",
+              "labelAngle": 0,
+              "values": [
+                2013,
+                2015,
+                2017,
+                2019,
+                2021,
+                2023,
+                2025
+              ]
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "axis": {
+              "title": "Crossings per year",
+              "format": ",d",
+              "tickCount": 6
+            },
+            "scale": {
+              "domainMin": 0
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "field": "c",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "Original counter",
+                    "Counter replaced from June 2025"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": {
+                  "orient": "top",
+                  "labelLimit": 300
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "n",
+                  "title": "Crossings",
+                  "format": ",d"
+                },
+                {
+                  "field": "cover",
+                  "title": "Covers"
+                },
+                {
+                  "field": "c",
+                  "title": "Counter"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == 2019 || datum.yr == 2021 || datum.yr == datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -7,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.m < 12"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": 14,
+              "fontSize": 10,
+              "color": "#ffffff"
+            },
+            "encoding": {
+              "text": {
+                "field": "cover"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "weekday-by-hour",
+      "title": "The 8am rush was 40% smaller in 2024 than in 2019",
+      "description": "Average bike crossings in each hour of a weekday. Both years come from the same counter.",
+      "resources": [
+        "hour-of-day"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.hour)",
+            "as": "h"
+          },
+          {
+            "calculate": "toNumber(datum.average_crossings)",
+            "as": "n"
+          },
+          {
+            "filter": "datum.day_type == 'weekday' && (datum.yr == 2019 || datum.yr == 2024)"
+          },
+          {
+            "calculate": "datum.yr + ''",
+            "as": "s"
+          },
+          {
+            "calculate": "(datum.h % 12 == 0 ? 12 : datum.h % 12) + (datum.h < 12 ? 'am' : 'pm')",
+            "as": "clock"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "h",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                23
+              ],
+              "nice": false
+            },
+            "axis": {
+              "title": "Hour of the day (weekdays)",
+              "values": [
+                0,
+                4,
+                8,
+                12,
+                17,
+                21
+              ],
+              "grid": false,
+              "labelExpr": "(datum.value % 12 == 0 ? 12 : datum.value % 12) + (datum.value < 12 ? 'am' : 'pm')"
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "axis": {
+              "title": "Average crossings per hour"
+            },
+            "scale": {
+              "domain": [
+                0,
+                700
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4
+            },
+            "encoding": {
+              "color": {
+                "field": "s",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "2019",
+                    "2024"
+                  ],
+                  "range": [
+                    "#8b929d",
+                    "#111827"
+                  ]
+                },
+                "legend": {
+                  "orient": "top"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "s",
+                  "title": "Year"
+                },
+                {
+                  "field": "clock",
+                  "title": "Hour starting"
+                },
+                {
+                  "field": "n",
+                  "title": "Average crossings",
+                  "format": ".0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.h == 8 || datum.h == 17"
+              },
+              {
+                "calculate": "format(datum.n, '.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
