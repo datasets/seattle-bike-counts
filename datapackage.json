@@ -102,7 +102,7 @@
           {
             "name": "full_days",
             "type": "integer",
-            "description": "Days with no missing hours."
+            "description": "Days with no missing hours. The spring clock-change day, which has 23 hours, counts as full."
           },
           {
             "name": "average_per_day",
@@ -141,7 +141,7 @@
           {
             "name": "full_days",
             "type": "integer",
-            "description": "Days with no missing hours."
+            "description": "Days with no missing hours. The spring clock-change day, which has 23 hours, counts as full."
           },
           {
             "name": "average_per_day",
